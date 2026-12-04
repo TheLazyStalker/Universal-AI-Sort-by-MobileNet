@@ -150,6 +150,12 @@ def main(argv=None) -> int:
         return 2
     ds.preprocessing_pipeline = pcfg["preprocessing"]["pipeline"]
 
+    from src.task4 import is_raw_pipeline
+    if is_raw_pipeline(ds.preprocessing_pipeline):
+        print(f"Dataset '{ds.dataset_id}' dùng pipeline '{ds.preprocessing_pipeline}' "
+              "(raw → resize, KHÔNG qua xử lý ảnh) → không cần sinh derivative.")
+        return 0
+
     print(f"Dataset: {ds.dataset_id} | classes={ds.classes}")
     print(f"pipeline_config: {pcfg['_source']}")
     print(f"Crop params: {cparams}")

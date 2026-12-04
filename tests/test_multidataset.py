@@ -40,8 +40,9 @@ def test_load_legacy_config():
     assert d.classes == ["unripe", "medium_ripe", "ripe"]
     assert d.num_classes == 3
     assert d.class_mapping() == {"unripe": 0, "medium_ripe": 1, "ripe": 2}
-    # path trỏ về dataset/ cũ (giữ nguyên)
-    assert d.raw_dir.endswith("dataset/raw")
+    # raw của dataset cũ đã được dời sang datasets/_archive_raw/ (không trộn dữ liệu)
+    assert "_archive_raw/legacy_ripeness_v1_raw" in d.raw_dir
+    assert os.path.isdir(d.raw_dir)
 
 
 def test_load_v2_config():

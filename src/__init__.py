@@ -1,2 +1,2 @@
-"""chili-ripeness-ai: phân loại độ chín ớt 3 lớp bằng MobileNetV2."""
+"""Universal AI Sort by MobileNet: framework phân loại ảnh đa dataset, đa MobileNet."""
 __version__ = "0.1.0"

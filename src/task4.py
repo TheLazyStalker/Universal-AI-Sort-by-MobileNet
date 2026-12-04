@@ -82,6 +82,29 @@ def load_derivative_image(path: str):
     return tf.cast(img, tf.uint8)
 
 
+def load_raw_image(path: str, size: int = 224):
+    """Đọc ảnh RAW → uint8 [0,255], CHỈ resize (không crop/không qua module xử lý ảnh).
+
+    Dùng cho dataset có ``preprocessing.pipeline: none`` (ảnh đã chụp trong môi
+    trường chuẩn, không cần centering/crop).
+    """
+    img = tf.io.read_file(path)
+    img = tf.image.decode_image(img, channels=3, expand_animations=False)
+    img = tf.image.resize(img, (size, size))
+    return tf.cast(img, tf.uint8)
+
+
+def make_raw_dataset(paths, labels, batch_size: int, size: int = 224,
+                     shuffle: bool = False, seed: int = 42):
+    """tf.data.Dataset từ ảnh RAW (chỉ resize)."""
+    ds = tf.data.Dataset.from_tensor_slices((paths, labels))
+    ds = ds.map(lambda p, l: (load_raw_image(p, size), l),
+                num_parallel_calls=tf.data.AUTOTUNE)
+    if shuffle:
+        ds = ds.shuffle(2048, seed=seed)
+    return ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
+
+
 def make_dataset(paths, labels, batch_size: int, shuffle: bool = False,
                 seed: int = 42):
     """tf.data.Dataset từ list path + label (int)."""
@@ -91,6 +114,14 @@ def make_dataset(paths, labels, batch_size: int, shuffle: bool = False,
     if shuffle:
         ds = ds.shuffle(2048, seed=seed)
     return ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
+
+
+# Pipeline coi là "không qua xử lý ảnh" → đọc raw + resize
+RAW_PIPELINES = {"", "none", "raw", "resize", "resize_only"}
+
+
+def is_raw_pipeline(pipeline) -> bool:
+    return str(pipeline or "").strip().lower() in RAW_PIPELINES
 
 
 # ------------------------------------------------------------- augmentation ----
@@ -140,7 +171,7 @@ def get_phase_config(cfg: dict, phase: str) -> dict:
         "reduce_factor": float(t.get("reduce_lr_factor", 0.5)),
         "min_lr": float(t.get("reduce_lr_min_lr", 1e-7)),
         "fine_tune_layers": int(cfg["model"].get(
-            "fine_tune_layers_v3small",
+            f"fine_tune_layers_{cfg['model'].get('base', 'mobilenetv3small')}",
             cfg["model"].get("fine_tune_layers", 20))),
     }
 

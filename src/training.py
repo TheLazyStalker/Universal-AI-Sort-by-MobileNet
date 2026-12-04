@@ -23,8 +23,8 @@ from .config import set_seeds
 from .datasets import DatasetConfig, validate_dataset
 from .experiment import create_run, write_run_artifacts
 from .model import build_model, freeze_backbone, compile_model
-from .task4 import (apply_augmentation, build_augmentation, make_dataset,
-                    plot_curves, train_two_phases)
+from .task4 import (apply_augmentation, build_augmentation, is_raw_pipeline,
+                    make_dataset, make_raw_dataset, plot_curves, train_two_phases)
 from .utils import ensure_dir
 
 
@@ -94,9 +94,17 @@ def train_experiment(dataset_cfg: DatasetConfig, train_cfg: dict,
     val_paths = [i["path"] for i in val_items]
     val_labels = [int(i["label"]) for i in val_items]
 
-    train_ds = make_dataset(train_paths, train_labels, bs, shuffle=True, seed=seed)
+    if is_raw_pipeline(dataset_cfg.preprocessing_pipeline):
+        # KHÔNG qua module xử lý ảnh: đọc raw + resize
+        build_ds = lambda paths, labels, shuffle: make_raw_dataset(
+            paths, labels, bs, size=int(dataset_cfg.image_size), shuffle=shuffle, seed=seed)
+    else:
+        build_ds = lambda paths, labels, shuffle: make_dataset(
+            paths, labels, bs, shuffle=shuffle, seed=seed)
+
+    train_ds = build_ds(train_paths, train_labels, True)
     train_ds = apply_augmentation(train_ds, build_augmentation(seed=seed))
-    val_ds = make_dataset(val_paths, val_labels, bs, shuffle=False) if val_items else None
+    val_ds = build_ds(val_paths, val_labels, False) if val_items else None
 
     model = build_model(cfg, trainable_backbone=False,
                         classes=list(dataset_cfg.classes),

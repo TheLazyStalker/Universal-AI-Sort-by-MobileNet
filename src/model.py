@@ -1,4 +1,4 @@
-"""MobileNetV2 / MobileNetV3Small (ImageNet pretrained) + Transfer Learning.
+"""MobileNetV2 / MobileNetV3Small / MobileNetV3Large (ImageNet) + Transfer Learning.
 
 Kiến trúc: Input 224x224x3 → backbone → GAP → Dropout → Dense(3, softmax).
 Huấn luyện 2 giai đoạn: (1) freeze backbone, train head; (2) fine-tune N layer cuối.
@@ -20,6 +20,7 @@ import tensorflow as tf
 BASE_ALIASES = {
     "mobilenetv2": ("mobilenetv2", "mobilenet_v2", "v2", "mobilenetv2small"),
     "mobilenetv3small": ("mobilenetv3small", "mobilenet_v3_small", "v3", "v3small", "mobilenetv3"),
+    "mobilenetv3large": ("mobilenetv3large", "mobilenet_v3_large", "v3large", "v3l"),
 }
 
 
@@ -33,16 +34,23 @@ def normalize_base_name(name) -> str:
 
 
 def build_base_model(cfg: dict, trainable: bool = False):
-    """Backbone (V2 hoặc V3Small) ImageNet, include_top=False.
+    """Backbone (V2 / V3Small / V3Large) ImageNet, include_top=False.
 
     - V2: preprocess_input ngoài model (như cũ).
-    - V3Small: include_preprocessing=True → preprocessing nhúng trong model.
+    - V3Small / V3Large: include_preprocessing=True → preprocessing nhúng trong model.
     """
     image_size = int(cfg["data"]["image_size"])
     weights = cfg["model"].get("weights", "imagenet")
     base_name = normalize_base_name(cfg["model"].get("base", "mobilenetv2"))
 
-    if base_name == "mobilenetv3small":
+    if base_name == "mobilenetv3large":
+        base = tf.keras.applications.MobileNetV3Large(
+            input_shape=(image_size, image_size, 3),
+            include_top=False,
+            weights=weights,
+            include_preprocessing=True,
+        )
+    elif base_name == "mobilenetv3small":
         base = tf.keras.applications.MobileNetV3Small(
             input_shape=(image_size, image_size, 3),
             include_top=False,
@@ -79,9 +87,9 @@ def build_model(cfg: dict, trainable_backbone: bool = False,
     base_name = normalize_base_name(cfg["model"].get("base", "mobilenetv2"))
 
     inputs = tf.keras.Input(shape=(image_size, image_size, 3), name="input_image")
-    if base_name == "mobilenetv3small":
-        # V3: preprocessing nằm trong base (include_preprocessing=True). KHÔNG gọi
-        # preprocess_input (no-op) — tránh nhầm lẫn khái niệm "bị áp 2 lần".
+    if base_name.startswith("mobilenetv3"):
+        # V3 (Small/Large): preprocessing nằm trong base (include_preprocessing=True).
+        # KHÔNG gọi preprocess_input (no-op) — tránh áp preprocessing 2 lần.
         x = inputs
     else:
         # V2: áp dụng preprocess_input ở đây ([0,255] → [-1,1]); dataset/predict/

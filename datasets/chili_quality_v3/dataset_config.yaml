@@ -1,0 +1,45 @@
+# Dataset config: chili_quality_v3
+#
+# Bản sao của chili_quality_v2 (giữ nguyên toàn bộ raw), sau đó BỔ SUNG ảnh
+# damaged mới chụp (2026-11-28) đã qua make-object-to-center.
+#
+# Provenance raw:
+#   raw/ripe/     ← copy nguyên trạng từ chili_quality_v2/raw/ripe     (272 ảnh)
+#   raw/unripe/   ← copy nguyên trạng từ chili_quality_v2/raw/unripe   (191 ảnh)
+#   raw/damaged/  ← copy nguyên trạng 133 ảnh của v2 + 8 ảnh mới (2026-11-28)
+#
+# Dataset v2 KHÔNG bị sửa (giữ nguyên để đối chiếu).
+dataset_id: chili_quality_v3
+dataset_version: 3
+task_type: image_classification
+
+classes:
+  - ripe
+  - unripe
+  - damaged
+
+paths:
+  raw: datasets/_archive_raw/chili_quality_v3_raw   # đã dời sang archive (2026-12-04)
+  manifests: datasets/chili_quality_v3/manifests
+  derived: datasets/chili_quality_v3/derived
+
+input:
+  image_size: 224
+  color_mode: RGB
+
+preprocessing:
+  pipeline: crop_v1
+  version: v1
+
+split:
+  strategy: group_stratified
+  ratios: [0.70, 0.15, 0.15]
+  seed: 42
+
+labels:
+  source: directory
+  allow_pending_review: true
+  aliases: {}
+
+validation:
+  require_nonempty: true

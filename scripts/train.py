@@ -130,8 +130,20 @@ def build_manifest(dataset_cfg, scan: dict, seed: int) -> dict:
     import csv as _csv
 
     classes = dataset_cfg.classes
-    der_root = os.path.join(dataset_cfg.derived_dir, dataset_cfg.preprocessing_pipeline)
     splits = ("train", "validation", "test")
+
+    from src.task4 import is_raw_pipeline
+    if is_raw_pipeline(dataset_cfg.preprocessing_pipeline):
+        # KHÔNG qua module xử lý ảnh: chia split trực tiếp trên ảnh raw
+        by_class_raw = {c: [{"path": p, "label": classes.index(c)}
+                            for p in scan.get("files", {}).get(c, [])]
+                        for c in classes}
+        if not any(by_class_raw.values()):
+            raise TrainingError(
+                f"Dataset '{dataset_cfg.dataset_id}' không có ảnh raw trong {dataset_cfg.raw_dir}.")
+        return _stratified_split(by_class_raw, dataset_cfg, seed)
+
+    der_root = os.path.join(dataset_cfg.derived_dir, dataset_cfg.preprocessing_pipeline)
 
     # ---- 1) metadata.csv ----
     meta_path = os.path.join(der_root, "metadata.csv")

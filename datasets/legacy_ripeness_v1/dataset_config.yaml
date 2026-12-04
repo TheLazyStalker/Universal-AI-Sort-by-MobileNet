@@ -11,7 +11,8 @@ classes:
 
 paths:
   # dataset cũ vẫn nằm tại dataset/ (giữ nguyên theo xác nhận)
-  raw: dataset/raw
+  # raw đã dời sang archive (2026-12-04) để tách khỏi bộ dữ liệu mới
+  raw: datasets/_archive_raw/legacy_ripeness_v1_raw
   manifests: datasets/legacy_ripeness_v1/manifests
   derived: dataset/derived
   exclusions: dataset/review_exclusions.csv

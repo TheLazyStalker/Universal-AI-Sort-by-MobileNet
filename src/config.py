@@ -1,4 +1,4 @@
-"""Quản lý cấu hình config.yaml cho dự án chili-ripeness-ai."""
+"""Quản lý cấu hình config.yaml (mặc định legacy + đường dẫn dùng chung)."""
 from __future__ import annotations
 
 import os

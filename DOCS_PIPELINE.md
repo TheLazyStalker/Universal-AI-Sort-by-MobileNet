@@ -1,7 +1,11 @@
-# PIPELINE HOÀN CHỈNH — raw → center → dataset → train → export
+# Universal AI Sort by MobileNet — PIPELINE: raw → center → dataset → train → export
 
 Một lệnh duy nhất nối toàn bộ quy trình, điều khiển bằng **`pipeline_config.json`**
 ở gốc project (sửa file này là mọi bước thay đổi theo).
+
+> Pipeline này dành cho dataset CẦN xử lý ảnh (center + crop). Với dataset đã chụp
+> trong môi trường chuẩn, đặt `preprocessing.pipeline: none` trong
+> `dataset_config.yaml` và train trực tiếp — **không** chạy pipeline này.
 
 ```
 ảnh nguồn ──copy──> staging ──make-object-to-center──> dataset/raw/<class>/

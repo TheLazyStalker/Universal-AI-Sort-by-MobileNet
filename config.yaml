@@ -1,8 +1,9 @@
-# Cấu hình dự án chili-ripeness-ai — chỉnh các tham số tại đây
+# Cấu hình mặc định (legacy) — Universal AI Sort by MobileNet
+# Cấu hình dataset riêng nằm ở datasets/<id>/dataset_config.yaml
 # Lớp: unripe (chưa chín), medium_ripe (chín vừa), ripe (đã chín)
 
 project:
-  name: chili-ripeness-ai
+  name: universal-ai-sort-mobilenet
   classes: [unripe, medium_ripe, ripe]
   num_classes: 3
 

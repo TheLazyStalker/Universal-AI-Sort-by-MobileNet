@@ -1,0 +1,44 @@
+# Dataset config: strawberry_quality_v1
+#
+# Nguồn: ảnh raw do chủ dự án chụp trong môi trường chuẩn (không lấy từ mạng,
+# không trộn với dữ liệu cũ). Mỗi lớp 1 thư mục con.
+#
+# QUAN TRỌNG: `pipeline: none` → KHÔNG chạy qua module xử lý ảnh
+# (không make-object-to-center, không crop_v1). Ảnh raw được đưa thẳng vào
+# training, chỉ resize 224×224 (bắt buộc cho input model).
+dataset_id: strawberry_quality_v1
+dataset_version: 1
+task_type: image_classification
+
+# Thứ tự = label index (0..3)
+classes:
+  - ripe
+  - unripe
+  - damaged
+  - nothing
+
+paths:
+  raw: datasets/strawberry_quality_v1/raw
+  manifests: datasets/strawberry_quality_v1/manifests
+  derived: datasets/strawberry_quality_v1/derived
+
+input:
+  image_size: 224
+  color_mode: RGB
+
+preprocessing:
+  pipeline: none        # KHÔNG xử lý ảnh — chỉ resize khi nạp
+  version: raw
+
+split:
+  strategy: group_stratified
+  ratios: [0.70, 0.15, 0.15]
+  seed: 42
+
+labels:
+  source: directory
+  allow_pending_review: true
+  aliases: {}
+
+validation:
+  require_nonempty: true

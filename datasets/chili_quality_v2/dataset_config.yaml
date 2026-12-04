@@ -22,7 +22,7 @@ classes:
   - damaged
 
 paths:
-  raw: datasets/chili_quality_v2/raw            # tương đối project root
+  raw: datasets/_archive_raw/chili_quality_v2_raw   # đã dời sang archive (2026-12-04)
   manifests: datasets/chili_quality_v2/manifests
   derived: datasets/chili_quality_v2/derived
 
