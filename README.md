@@ -1,4 +1,4 @@
-# GHI CÔNG
+# ĐÁNH DẤU
 
  ⭐️ Đây là kho lưu trữ sản phẩm phái sinh của nhóm KHKT **trường THPT Lê Hồng Phong**, xã Thu Bồn, T.P Đà Nẵng.
  ⭐️ Là sản phẩm phái sinh của **dự án mẹ Phân Loại Nông Sản Bằng AI**.
