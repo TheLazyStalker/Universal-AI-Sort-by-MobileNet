@@ -1,3 +1,12 @@
+# GHI CÔNG
+
+ ⭐️ Đây là kho lưu trữ sản phẩm phái sinh của nhóm KHKT **trường THPT Lê Hồng Phong**, xã Thu Bồn, T.P Đà Nẵng.
+ ⭐️ Là sản phẩm phái sinh của **dự án mẹ Phân Loại Nông Sản Bằng AI**.
+
+🎖️ Tên người chủ trì: Trần Viết Khải.
+
+> Sản phẩm có sự giúp đỡ của AI Agent trong việc tạo dựng.
+
 # Universal AI Sort by MobileNet
 
 Framework phân loại ảnh **theo cấu hình** (multi-dataset, multi-model), huấn luyện
